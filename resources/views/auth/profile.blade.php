@@ -58,7 +58,13 @@
                     </td>
                     <td>
                       <a href="{{route('articles.edit',$article->id)}}" class="btn btn-sm btn-outline-warning me-2" title="Edit"><i class="bi bi-pencil"></i></a>
-                      <a href="{{route('articles.destroy',$article->id)}}" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></a>
+                     <form action="{{ route('articles.destroy', $article->id) }}" method="POST" class="d-inline">
+                        @csrf
+                        @method('DELETE')
+                         <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                            <i class="bi bi-trash"></i>
+                          </button>
+                    </form>
                     </td>
                   </tr>
                 @endforeach
@@ -93,16 +99,15 @@
         <!-- User Documents -->
         <h2>User Documents</h2>
         <ul>
-            @forelse ($user->files as $file)
-                <li>
-                    <a href="{{Storage::url("public/docs/users/$user->id/" . $file->name)}}">{{$file->name}}</a>
-                </li>
-            @empty
-                <p class="text-muted">no files</p>
-            @endforelse
+            @forelse ($user->files ?? [] as $file)
+            <li>
+                <a href="{{ Storage::url("public/docs/users/$user->id/" . $file->name) }}">{{ $file->name }}</a>
+            </li>
+         @empty
+             <p class="text-muted">no files</p>
+        @endforelse
         </ul>
-        <form action="{{route('upload')}}" method="POST" enctype="multipart/form-data">
-            @csrf
+        <form action="{{ \Illuminate\Support\Facades\Route::has('upload') ? route('upload') : '#' }}" method="POST" enctype="multipart/form-data">    @csrf
             <div class="d-flex">
                 <input type="file" name="file" class="form-control">
                 <button type="submit" class="btn btn-primary mx-3">Upload</button>
