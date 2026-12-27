@@ -99,13 +99,17 @@
         <!-- User Documents -->
         <h2>User Documents</h2>
         <ul>
-            @forelse ($user->files ?? [] as $file)
-            <li>
-                <a href="{{ Storage::url("public/docs/users/$user->id/" . $file->name) }}">{{ $file->name }}</a>
-            </li>
-         @empty
-             <p class="text-muted">no files</p>
-        @endforelse
+           @forelse ($user->files ?? [] as $file)
+                <li>
+                    {{-- UNSECURE --}}
+                    {{-- <a href="{{ Storage::url("public/docs/users/$user->id/" . $file->name) }}">{{ $file->name }}</a> --}}
+
+                    {{-- SECURE --}}
+                    <a href="{{ route('download.private', $file->uid) }}">{{ $file->name }}</a>
+                </li>
+            @empty
+                <p class="text-muted">no files</p>
+            @endforelse
         </ul>
         <form action="{{ \Illuminate\Support\Facades\Route::has('upload') ? route('upload') : '#' }}" method="POST" enctype="multipart/form-data">    @csrf
             <div class="d-flex">
